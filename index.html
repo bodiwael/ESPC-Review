@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Author Review Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: editorial review portal — ink navy chrome, paper canvas; four category hues (F red, C amber, G blue, R green) carry meaning everywhere. Content is encrypted per paper and opened by access code. */
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#14182b;--ink2:#4a5068;--mute:#8a8fa3;--line:#e3ddcf;--chrome:#11152a;--chrome2:#1c2240;--acc:#c2410c;--F:#e5484d;--C:#e0a100;--G:#3b7cf6;--R:#1f9d63;--Fs:#e5484d26;--Cs:#f5b40033;--Gs:#3b7cf626;--Rs:#1f9d6326;--shadow:0 1px 2px #14182b0f,0 8px 24px #14182b14}
+[data-theme=dark]{--bg:#0d1020;--panel:#161a2e;--ink:#eceef6;--ink2:#b4b8cc;--mute:#7c8199;--line:#272c45;--chrome:#080a16;--chrome2:#151a33;--shadow:0 1px 2px #0006,0 8px 30px #0008}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:50;background:var(--chrome);color:#fff;display:flex;align-items:center;gap:18px;padding:0 22px;height:60px;box-shadow:0 2px 12px #0003}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:18px;white-space:nowrap}
+.seal{width:30px;height:30px;border-radius:8px;background:conic-gradient(var(--F) 0 25%,var(--C) 0 50%,var(--G) 0 75%,var(--R) 0);display:grid;place-items:center;flex:none}
+.seal i{width:18px;height:18px;border-radius:5px;background:var(--chrome);display:block}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav button{background:none;border:0;color:#b9bdd6;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:500;white-space:nowrap;transition:.2s}
+.nav button:hover{color:#fff;background:#ffffff14}
+.nav button.on{background:#fff;color:var(--chrome)}
+.nav button .n{font-family:"JetBrains Mono";opacity:.55;margin-right:6px}
+.tbtn{background:#ffffff14;border:0;color:#fff;height:36px;min-width:36px;padding:0 12px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:600;white-space:nowrap}
+.tbtn:hover{background:#ffffff26}
+#signout{display:none}
+</style>
+<header class="top">
+  <div class="brand"><span class="seal"><i></i></span>Author Review Portal</div>
+  <nav class="nav" id="nav"></nav>
+  <button class="tbtn" id="signout" title="Lock the portal">🔒 Sign out</button>
+  <button class="tbtn" id="theme" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gate{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:30px 18px;background:radial-gradient(1200px 500px at 50% -10%,#c2410c1f,transparent 60%)}
+.gcard{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px #14182b22;padding:34px 32px 28px;text-align:center}
+.gcard .seal{width:54px;height:54px;border-radius:14px;margin:0 auto 18px}.gcard .seal i{width:32px;height:32px;border-radius:9px;background:var(--panel)}
+.gcard h1{font-size:28px;line-height:1.15}
+.gcard p{color:var(--ink2);margin:10px 0 22px;font-size:14.5px}
+.code{width:100%;text-align:center;font:600 20px/1 "JetBrains Mono";letter-spacing:.12em;text-transform:uppercase;padding:15px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.code:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px #c2410c22}
+.go{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--chrome);color:#fff;font-weight:600;padding:14px;font-size:15px;transition:.2s}
+[data-theme=dark] .go{background:var(--acc)}
+.go:disabled{opacity:.6;cursor:progress}
+.gerr{min-height:20px;color:var(--F);font-size:13px;margin-top:10px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.gfoot{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mute);display:flex;gap:8px;justify-content:center;align-items:center}
+.spin{width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<main>
+<section class="view on" id="v-gate"><div class="gate"><form class="gcard" id="gform" autocomplete="off">
+  <span class="seal"><i></i></span>
+  <h1>Reviewer feedback on your submission</h1>
+  <p>Enter the access code you received from the review committee. It opens your paper only: the annotated manuscript, all three reviews and every comment.</p>
+  <input class="code" id="code" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" spellcheck="false" aria-label="Access code">
+  <button class="go" id="go" type="submit">Open my reviews</button>
+  <div class="gerr" id="gerr" role="alert"></div>
+  <div class="gfoot">🔐 Each paper is encrypted (AES-256) and is only decrypted in your browser with your code.</div>
+</form></div></section>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:36px 24px 80px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:end;margin-bottom:34px}
+.eyebrow{font:600 12px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.06}
+.hero p{color:var(--ink2);max-width:60ch;margin:16px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi b{display:block;font:650 34px/1 Fraunces,serif}.kpi span{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:22px}
+.card h2{font-size:22px;margin-bottom:4px}.card .lede{color:var(--mute);font-size:13.5px;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars .b{display:grid;grid-template-columns:140px 1fr 34px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px;cursor:pointer}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.mx{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}
+.mx th{font-weight:600;text-align:left;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:0 8px}
+.mx th.p{cursor:pointer;text-align:center}.mx th.p:hover{color:var(--acc)}
+.mx td{padding:0 4px}.mx td:first-child{padding-left:8px;font-weight:500;width:28%}
+.cell{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;min-height:40px;opacity:0;transform:scale(.94);transition:.4s}
+.cell.in{opacity:1;transform:none}.cell b{font-size:15px;width:16px;text-align:center;flex:none}
+.ok{background:#1f9d631c;color:#17794c}.bad{background:#e5484d1f;color:#b42328}.mid{background:#e0a10024;color:#8a6300}.neu{background:var(--bg);color:var(--ink)}
+[data-theme=dark] .ok{color:#5fd39b}[data-theme=dark] .bad{color:#ff8a8d}[data-theme=dark] .mid{color:#f3c64d}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:var(--shadow);text-align:left;padding:0}
+.pc:hover{transform:translateY(-4px);box-shadow:0 18px 40px #14182b24}
+.pc .thumb{height:170px;background:#fff center top/cover no-repeat;position:relative;border-bottom:1px solid var(--line)}
+.pc .thumb span{position:absolute;left:12px;top:12px;background:var(--chrome);color:#fff;font:700 12px "JetBrains Mono";padding:4px 8px;border-radius:6px}
+.pc .bd{padding:14px 16px 16px}.pc h3{font-size:18px}.pc p{margin:4px 0 10px;color:var(--mute);font-size:12.5px;line-height:1.4}
+.minis{display:flex;gap:5px;flex-wrap:wrap}.minis span{font:700 11px "JetBrains Mono";padding:3px 7px;border-radius:6px}
+</style>
+<section class="view" id="v-overview"><div class="wrap">
+  <div class="hero">
+    <div><div class="eyebrow">Organiser view · all submissions</div>
+      <h1>Feedback for every submission, each comment pinned to its spot in the paper.</h1>
+      <p>Each author's code opens only their own paper. Your organiser code opens all of them. The reviews are written as improvement feedback: what to fix, clarify or strengthen.</p></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="card bars"><h2>Where the feedback concentrates</h2><p class="lede">Anchored comments per paper by category. Click a row to open the paper.</p><div id="bars"></div>
+    <div class="legend" style="margin-top:14px"><span><i style="background:var(--F)"></i>Format / blind review</span><span><i style="background:var(--C)"></i>Content &amp; claims</span><span><i style="background:var(--G)"></i>Figures &amp; tables</span><span><i style="background:var(--R)"></i>References</span></div></div>
+  <div class="card" style="overflow-x:auto"><h2>Format-compliance checklist</h2><p class="lede">✓ compliant · ~ needs a touch-up · ✗ needs fixing</p><table class="mx" id="mx"></table></div>
+  <div class="card"><h2>Open a paper</h2><p class="lede">Annotated manuscript, three reviews and every comment, side by side.</p><div class="pcards" id="pcards"></div></div>
+</div></section>
+
+<style>
+.ph{background:var(--chrome);color:#fff;padding:26px 24px 22px}
+.ph .in{max-width:1600px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.ph .eyebrow{color:#ffb38a;margin-bottom:8px}
+.ph h1{font-size:clamp(20px,2.3vw,30px);line-height:1.15;max-width:60ch}
+.ph .sub{color:#aeb3cf;font-size:13.5px;margin-top:8px}
+.vbadges{display:flex;gap:10px;align-items:stretch}
+.vb{background:#ffffff10;border:1px solid #ffffff1f;border-radius:14px;padding:10px 14px;min-width:96px}
+.vb small{display:flex;align-items:center;gap:6px;color:#9aa0c2;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.vb small i{width:8px;height:8px;border-radius:50%}
+.vb b{font:650 22px/1.2 Fraunces,serif}
+.welcome{max-width:1600px;margin:18px auto 0;padding:0 24px}
+.welcome div{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:13px 16px;font-size:14px;color:var(--ink2);box-shadow:var(--shadow)}
+.welcome b{color:var(--ink)}
+.layout{max-width:1600px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(380px,.92fr);gap:22px;padding:18px 24px 40px;align-items:start}
+.viewer{position:sticky;top:76px;height:calc(100vh - 92px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.vtool{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+.chip i{width:9px;height:9px;border-radius:50%}.chip.off{opacity:.38;text-decoration:line-through}
+.chip .c{font-family:"JetBrains Mono";color:var(--mute);font-weight:500}
+.sp{flex:1}
+.ib{border:1px solid var(--line);background:var(--bg);border-radius:9px;height:32px;min-width:32px;padding:0 9px;font-size:13px;font-weight:600}
+.ib:hover{border-color:var(--acc);color:var(--acc)}
+.vbody{flex:1;display:grid;grid-template-columns:78px 1fr;min-height:0}
+.thumbs{overflow-y:auto;padding:10px 8px;border-right:1px solid var(--line);background:var(--bg)}
+.tb{display:block;width:100%;padding:0;border:2px solid transparent;border-radius:6px;margin-bottom:10px;position:relative;background:#fff;overflow:hidden;min-height:60px}
+.tb img{width:100%;display:block}.tb.on{border-color:var(--acc)}
+.tb .pn{position:absolute;bottom:2px;right:3px;font:700 10px "JetBrains Mono";background:var(--chrome);color:#fff;border-radius:4px;padding:0 4px}
+.tb .md{position:absolute;inset:0}.tb .md i{position:absolute;left:0;right:0;height:3px;opacity:.85}
+.pages{overflow:auto;padding:18px;background:color-mix(in srgb,var(--bg) 70%,#8a8fa3 30%);scroll-behavior:smooth}
+[data-theme=dark] .pages{background:#070912}
+.pg{position:relative;margin:0 auto 18px;background:#fff;box-shadow:0 4px 18px #0003;transition:width .3s}
+.pg img{display:block;width:100%;height:auto;background:#fff}
+.pg .lbl{position:absolute;top:-1px;left:-1px;font:700 10px "JetBrains Mono";background:var(--chrome);color:#fff;padding:2px 6px;border-radius:0 0 6px 0}
+.hl{position:absolute;border-radius:2px;cursor:pointer;mix-blend-mode:multiply;transition:background .2s,box-shadow .2s,opacity .25s;min-width:6px}
+.hl.F{background:var(--Fs)}.hl.C{background:var(--Cs)}.hl.G{background:var(--Gs)}.hl.R{background:var(--Rs)}
+.hl.sq{background:transparent!important;border:2px solid;mix-blend-mode:normal}
+.hl.sq.F{border-color:var(--F)}.hl.sq.G{border-color:var(--G)}.hl.sq.C{border-color:var(--C)}.hl.sq.R{border-color:var(--R)}
+.hl.F:hover,.hl.F.act{background:#e5484d55;box-shadow:0 0 0 2px var(--F)}
+.hl.C:hover,.hl.C.act{background:#f5b40066;box-shadow:0 0 0 2px var(--C)}
+.hl.G:hover,.hl.G.act{background:#3b7cf650;box-shadow:0 0 0 2px var(--G)}
+.hl.R:hover,.hl.R.act{background:#1f9d6350;box-shadow:0 0 0 2px var(--R)}
+.hl.act{animation:pulse 1.2s ease 2}@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+.hl.hide{opacity:0;pointer-events:none}.hl.dim{opacity:.18}
+.mtag{position:absolute;transform:translate(-100%,-15%);font:700 9.5px/1 "JetBrains Mono";color:#fff;padding:3px 4px;border-radius:4px 0 0 4px;cursor:pointer;margin-left:-2px;transition:opacity .25s}
+.mtag.F{background:var(--F)}.mtag.C{background:var(--C);color:#3a2a00}.mtag.G{background:var(--G)}.mtag.R{background:var(--R)}
+.mtag.hide{opacity:0;pointer-events:none}
+.tour{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.tour .prog{flex:1;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.tour .prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .35s}
+.side{min-width:0}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:5px;border-radius:14px;margin-bottom:16px;position:sticky;top:72px;z-index:5;box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink2);transition:.2s}
+.tabs button.on{background:var(--chrome);color:#fff}
+.tabs button .c{font-family:"JetBrains Mono";font-size:11px;opacity:.6;margin-left:4px}
+.pane{display:none}.pane.on{display:block;animation:fade .35s}
+.rv{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.rvh{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:16px 18px;cursor:pointer}
+.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 15px "JetBrains Mono";color:#fff;background:var(--chrome2)}
+.rv:nth-child(2) .av{background:#5b3fd1}.rv:nth-child(3) .av{background:#0f766e}
+.rvh h3{font-size:16px}.rvh small{color:var(--mute);font-size:12.5px}
+.npts{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--bg);color:var(--ink2);white-space:nowrap}
+.focus{display:flex;gap:4px;padding:0 18px 12px;flex-wrap:wrap}
+.focus span{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:var(--bg);color:var(--ink2)}
+.focus span i{width:7px;height:7px;border-radius:50%}
+.rvb{padding:0 18px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.rvb p{margin:12px 0 0}.rvb ol{margin:12px 0 0;padding-left:20px}.rvb li{margin:6px 0}.rvb b{color:var(--ink)}
+.rv.closed .rvb,.rv.closed .focus{display:none}
+.tg{border:0;font:700 11px/1 "JetBrains Mono";padding:3px 5px;border-radius:5px;margin:0 1px;vertical-align:1px;transition:transform .15s}
+.tg:hover{transform:translateY(-1px) scale(1.06)}
+.tF{background:#e5484d24;color:#c0262b}.tC{background:#e0a1002e;color:#7d5900}.tG{background:#3b7cf624;color:#2258c9}.tR{background:#1f9d6324;color:#167a4b}
+[data-theme=dark] .tF{color:#ff9396}[data-theme=dark] .tC{color:#f3c64d}[data-theme=dark] .tG{color:#8db4ff}[data-theme=dark] .tR{color:#5fd39b}
+.fmt{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--F);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--ink2);margin-bottom:14px}
+.fmt h3{font-size:15px;color:var(--ink);margin-bottom:6px}
+.srch{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;margin-bottom:12px}
+.srch:focus{outline:2px solid var(--acc);border-color:transparent}
+.an{display:grid;grid-template-columns:52px 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.an:hover{transform:translateX(3px);border-color:var(--mute)}
+.an.act{border-color:var(--acc);box-shadow:0 0 0 3px #c2410c26}
+.an .tag{font:700 13px "JetBrains Mono";border-radius:8px;display:grid;place-items:center;height:36px;color:#fff}
+.an .tag.F{background:var(--F)}.an .tag.C{background:var(--C);color:#3a2a00}.an .tag.G{background:var(--G)}.an .tag.R{background:var(--R)}
+.an .meta{font-size:11.5px;color:var(--mute);margin-bottom:3px;display:flex;gap:8px;flex-wrap:wrap}
+.an .meta .rb{background:var(--bg);border-radius:5px;padding:0 5px;font-weight:600}
+.an .tx{font-size:13.5px;line-height:1.5}.an.hide{display:none}
+.chk{display:flex;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.chk input{accent-color:var(--R);width:16px;height:16px;margin-top:3px;flex:none}
+.loading{display:grid;place-items:center;height:100%;color:var(--mute);font-size:14px}
+</style>
+<section class="view" id="v-paper">
+  <div class="ph"><div class="in">
+    <div><div class="eyebrow" id="p-eb"></div><h1 id="p-title"></h1><div class="sub" id="p-sub"></div></div>
+    <div class="vbadges" id="p-badges"></div>
+  </div></div>
+  <div class="welcome"><div><b>How to use this page:</b> click any highlight in the manuscript to read its comment, or click a tag such as <span class="tg tC">C3</span> in a review to jump to that spot. Use <b>Prev / Next</b> (or keys <b>J</b> / <b>K</b>) to go through every point in order, and tick items off in <b>Revision checklist</b> as you address them.</div></div>
+  <div class="layout">
+    <div class="viewer">
+      <div class="vtool" id="filters"></div>
+      <div class="vbody"><div class="thumbs" id="thumbs"></div><div class="pages" id="pages"></div></div>
+      <div class="tour">
+        <button class="ib" id="prev" title="Previous comment (K)">‹ Prev</button>
+        <span class="mono" id="tpos">–</span>
+        <div class="prog"><i id="tprog"></i></div>
+        <button class="ib" id="next" title="Next comment (J)">Next ›</button>
+        <button class="ib" id="zo" title="Zoom out">−</button><button class="ib" id="zi" title="Zoom in">+</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="tabs" id="tabs">
+        <button data-t="rev" class="on">Reviews<span class="c">3</span></button>
+        <button data-t="ann">Comments<span class="c" id="anc"></span></button>
+        <button data-t="chk">Revision checklist<span class="c" id="chc"></span></button>
+      </div>
+      <div class="pane on" id="t-rev"></div>
+      <div class="pane" id="t-ann"><input class="srch" id="srch" placeholder="Search comments… (e.g. leakage, Table II, citation)"><div id="anlist"></div></div>
+      <div class="pane" id="t-chk"></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<style>
+.pop{position:fixed;z-index:100;width:340px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px #0004;padding:14px 16px;font-size:13.5px;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:.18s}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop .h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pop .h .tg{font-size:12.5px;padding:4px 7px}.pop .h small{color:var(--mute)}
+.pop .x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--mute);line-height:1}
+.pop .cb{margin-top:10px;font-size:12px;color:var(--mute)}
+.pop .cb button{border:1px solid var(--line);background:var(--bg);border-radius:7px;font-size:11.5px;font-weight:600;padding:3px 8px;margin:4px 4px 0 0}
+@media (max-width:1050px){
+  .hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}
+  .viewer{position:relative;top:0;height:78vh}.tabs{top:64px}
+  .ph .in{grid-template-columns:1fr}.vbadges{flex-wrap:wrap}
+  .brand{font-size:0;gap:0}
+}
+@media (max-width:600px){.vbody{grid-template-columns:1fr}.thumbs{display:none}.bars .b{grid-template-columns:90px 1fr 30px}}
+</style>
+<div class="pop" id="pop"></div>
+
+<script>
+const CAT={F:'Format / blind review',C:'Content & claims',G:'Figures & tables',R:'References'};
+const ROLE=['','Presentation & compliance','Technical / statistical rigour','Novelty, significance & domain'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let S=null, P=null, order=[], cur=-1, zoom=1, hidden=new Set(), citedBy={}, urls=[];
+if(ls.get('rb-theme')==='dark'||(!ls.get('rb-theme')&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';
+$('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark';ls.set('rb-theme',d.dataset.theme||'light')};
+
+/* ---------- crypto ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function dec(key,buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))}
+const aesKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+async function getBin(id){const r=await fetch('vault/'+id+'.txt');if(!r.ok)throw new Error('missing');return b64((await r.text()).trim())}
+async function unlock(code){
+  const V=await (await fetch('vault/index.json')).json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(code)),'PBKDF2',false,['deriveKey']);
+  for(const e of V.e){
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:V.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    try{return JSON.parse(new TextDecoder().decode(await dec(k,b64(e.c))))}catch(_){}
+  }
+  return null;
+}
+async function loadPapers(grant){
+  const out=[];
+  for(const g of grant.papers){const key=await aesKey(b64(g.k));const p=JSON.parse(new TextDecoder().decode(await dec(key,await getBin(g.id))));p._key=key;out.push(p)}
+  return out.sort((a,b)=>a.n-b.n);
+}
+async function pageURL(p,i){
+  const pg=p.pages[i];if(pg.url)return pg.url;
+  const blob=new Blob([await dec(p._key,await getBin(pg.blob))],{type:'image/jpeg'});
+  pg.url=URL.createObjectURL(blob);urls.push(pg.url);return pg.url;
+}
+
+/* ---------- gate ---------- */
+$('#code').addEventListener('input',e=>{let v=norm(e.target.value).slice(0,16);e.target.value=v.match(/.{1,4}/g)?.join('-')||''});
+$('#gform').onsubmit=async e=>{e.preventDefault();await tryCode($('#code').value)};
+async function tryCode(code,silent){
+  if(norm(code).length<16){if(!silent)fail('Codes have 16 characters (XXXX-XXXX-XXXX-XXXX).');return}
+  const btn=$('#go');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Verifying…';$('#gerr').textContent='';
+  try{
+    const g=await unlock(code);
+    if(!g){if(!silent)fail('That code didn’t match any submission. Please check it and try again.');ss.del('rb-code');return}
+    btn.innerHTML='<span class="spin"></span>Decrypting your paper…';
+    const papers=await loadPapers(g);
+    S={role:g.role,papers};ss.set('rb-code',code);
+    $('#code').value='';enter();
+  }catch(err){if(!silent)fail('Could not open the portal: '+err.message)}
+  finally{btn.disabled=false;btn.textContent='Open my reviews'}
+}
+function fail(m){$('#gerr').textContent=m;const c=$('.gcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+$('#signout').onclick=()=>{S=null;P=null;ss.del('rb-code');urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('#nav').innerHTML='';$('#pages').innerHTML='';$('#t-rev').innerHTML='';$('#anlist').innerHTML='';$('#signout').style.display='none';closePop();history.replaceState(null,'',location.pathname);show('gate')};
+function enter(){
+  $('#signout').style.display='grid';
+  $('#nav').innerHTML=(S.role==='chair'?`<button data-go="overview">Overview</button>`:'')+S.papers.map(p=>`<button data-go="paper-${p.n}"><span class="n">0${p.n}</span>${p.short}</button>`).join('');
+  const want=location.hash.slice(1);
+  if(!routeOK(want))location.hash=S.role==='chair'?'overview':'paper-'+S.papers[0].n; else route();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
+addEventListener('hashchange',route);
+function routeOK(h){if(!S)return false;if(h==='overview')return S.role==='chair';const m=h.match(/^paper-(\d)$/);return !!(m&&S.papers.find(p=>p.n==m[1]))}
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v))}
+function route(){
+  closePop();if(!S){show('gate');return}
+  let h=location.hash.slice(1);if(!routeOK(h)){h=S.role==='chair'?'overview':'paper-'+S.papers[0].n;history.replaceState(null,'','#'+h)}
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===h));
+  if(h==='overview'){show('overview');buildOverview()}else{show('paper');openPaper(S.papers.find(p=>p.n==h.split('-')[1]))}
+  scrollTo({top:0,behavior:'instant'});
+}
+const saved=ss.get('rb-code');if(saved)tryCode(saved,true);
+
+/* ---------- organiser overview ---------- */
+async function buildOverview(){
+  const ps=S.papers,tot=ps.reduce((a,p)=>a+p.marks.length,0),mx=Math.max(...ps.map(p=>p.marks.length));
+  const kp=[[ps.length,'submissions'],[ps.length*3,'reviews'],[tot,'anchored comments'],[ps.reduce((a,p)=>a+p.pages.length,0),'manuscript pages']];
+  $('#kpis').innerHTML=kp.map(k=>`<div class="kpi"><b data-count="${k[0]}">0</b><span>${k[1]}</span></div>`).join('');
+  $('#bars').innerHTML=ps.map(p=>{const c=cnt(p);return `<div class="b" data-go="paper-${p.n}"><span>${p.short}</span><div class="stack">${'FCGR'.split('').map(k=>`<i style="background:var(--${k})" data-w="${c[k]/mx*100}" title="${CAT[k]}: ${c[k]}"></i>`).join('')}</div><span class="mono">${p.marks.length}</span></div>`}).join('');
+  $('#mx').innerHTML=`<tr><th>Check</th>${ps.map(p=>`<th class="p" data-go="paper-${p.n}">${p.short}</th>`).join('')}</tr>`+
+    ps[0].compliance.map((r,i)=>`<tr><td>${r[0]}</td>${ps.map(p=>`<td>${cell(p.compliance[i][1])}</td>`).join('')}</tr>`).join('');
+  $('#pcards').innerHTML=ps.map(p=>{const c=cnt(p);return `<button class="pc" data-go="paper-${p.n}"><div class="thumb" id="th${p.n}"><span>0${p.n}</span></div><div class="bd"><h3>${p.short}</h3><p>${p.sub}</p><div class="minis">${'FCGR'.split('').map(k=>`<span class="t${k}">${k} ${c[k]}</span>`).join('')}</div></div></button>`}).join('');
+  requestAnimationFrame(()=>setTimeout(()=>{
+    $$('.stack i').forEach(i=>i.style.width=i.dataset.w+'%');
+    $$('.cell').forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*25));
+    $$('[data-count]').forEach(el=>{const t=+el.dataset.count,t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/1100);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  },60));
+  for(const p of ps){const u=await pageURL(p,0);const t=$('#th'+p.n);if(t)t.style.backgroundImage=`url(${u})`}
+}
+const cnt=p=>{const c={F:0,C:0,G:0,R:0};p.marks.forEach(m=>c[m.cat]++);return c};
+function cell(c){const s=c[0];const sym='✓✗~'.includes(s);const cls=!sym?'neu':s==='✓'?'ok':s==='✗'?'bad':'mid';const rest=sym?c.slice(1).trim():c;return `<div class="cell ${cls}"><b>${sym?s:'#'}</b><span>${rest||(s==='✓'?'OK':'')}</span></div>`}
+
+/* ---------- paper ---------- */
+async function openPaper(p){
+  if(P===p)return;P=p;cur=-1;hidden.clear();$('#srch').value='';
+  $('#p-eb').textContent=S.role==='chair'?`Paper 0${p.n} · ${p.short}`:`Your submission · ${p.short}`;
+  $('#p-title').textContent=p.title;
+  $('#p-sub').textContent=`${p.sub} · ${p.pages.length} pages · ${p.marks.length} anchored comments from 3 reviewers`;
+  const c=cnt(p);
+  $('#p-badges').innerHTML='FCGR'.split('').map(k=>`<div class="vb"><small><i style="background:var(--${k})"></i>${CAT[k].split(' ')[0]}</small><b>${c[k]}</b></div>`).join('');
+  citedBy={};p.reviews.forEach(r=>r.body.forEach(b=>[...b[1].matchAll(/data-tag="(\w+)"/g)].forEach(m=>{(citedBy[m[1]]=citedBy[m[1]]||new Set()).add(r.id)})));
+  order=p.marks.map(m=>m.tag);
+  $('#filters').innerHTML='FCGR'.split('').map(k=>`<button class="chip" data-cat="${k}"><i style="background:var(--${k})"></i>${CAT[k].split(' ')[0]}<span class="c">${c[k]}</span></button>`).join('')+`<span class="sp"></span><button class="ib" id="tagsToggle" title="Show or hide margin tags">Tags</button>`;
+  $$('#filters .chip').forEach(b=>b.onclick=()=>{const k=b.dataset.cat;hidden.has(k)?hidden.delete(k):hidden.add(k);b.classList.toggle('off');applyFilter()});
+  $('#tagsToggle').onclick=()=>{const off=$('#pages').classList.toggle('notags');$$('.mtag').forEach(t=>t.style.display=off?'none':'')};
+  $('#pages').innerHTML=p.pages.map((pg,i)=>`<div class="pg" id="pg${i}" style="width:${zoom*100}%;max-width:${Math.round(860*zoom)}px;aspect-ratio:${pg.w}/${pg.h}"><img alt="Page ${i+1}" width="${pg.w}" height="${pg.h}"><span class="lbl">p.${i+1}</span></div>`).join('');
+  p.marks.forEach(m=>{let first=true;m.boxes.forEach(b=>{
+    const host=$('#pg'+b[0]);if(!host)return;const sq=b[3]>.5&&b[4]>.04;
+    const el=document.createElement('div');el.className=`hl ${m.cat}${sq?' sq':''}`;el.dataset.tag=m.tag;
+    Object.assign(el.style,{left:b[1]*100+'%',top:b[2]*100+'%',width:Math.max(b[3]*100,.6)+'%',height:b[4]*100+'%'});host.appendChild(el);
+    if(first){const t=document.createElement('span');t.className=`mtag ${m.cat}`;t.dataset.tag=m.tag;t.textContent=m.tag;Object.assign(t.style,{left:b[1]*100+'%',top:b[2]*100+'%'});host.appendChild(t);first=false}
+  })});
+  $('#thumbs').innerHTML=p.pages.map((pg,i)=>{const ms=p.marks.flatMap(m=>m.boxes.filter(b=>b[0]===i).slice(0,1).map(b=>`<i style="top:${b[2]*100}%;background:var(--${m.cat})"></i>`)).join('');return `<button class="tb${i?'':' on'}" data-p="${i}" style="aspect-ratio:${pg.w}/${pg.h}"><img alt=""><span class="md">${ms}</span><span class="pn">${i+1}</span></button>`}).join('');
+  $$('.tb').forEach(t=>t.onclick=()=>$('#pg'+t.dataset.p).scrollIntoView({behavior:'smooth',block:'start'}));
+  $$('#pages .hl, #pages .mtag').forEach(h=>h.onclick=e=>{e.stopPropagation();focusTag(h.dataset.tag,{from:'pdf',anchor:h})});
+  // reviews
+  $('#t-rev').innerHTML=p.reviews.map(r=>{const tags=new Set([...r.body.map(b=>b[1]).join(' ').matchAll(/data-tag="(\w+)"/g)].map(m=>m[1]));const rc={F:0,C:0,G:0,R:0};tags.forEach(t=>rc[t[0]]++);
+    return `<article class="rv"><div class="rvh"><div class="av">R${r.id}</div><div><h3>Reviewer ${r.id}</h3><small>${r.role}</small></div><span class="npts">${tags.size} linked points</span></div>
+    <div class="focus">${'FCGR'.split('').filter(k=>rc[k]).map(k=>`<span><i style="background:var(--${k})"></i>${CAT[k]} · ${rc[k]}</span>`).join('')}</div>
+    <div class="rvb">${grp(r.body)}</div></article>`}).join('');
+  $$('.rvh').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+  // comments
+  $('#anc').textContent=p.marks.length;
+  $('#anlist').innerHTML=p.marks.map(m=>`<div class="an" data-tag="${m.tag}" data-cat="${m.cat}"><div class="tag ${m.cat}">${m.tag}</div><div><div class="meta"><span>p.${m.page}</span><span>${CAT[m.cat]}</span>${[...(citedBy[m.tag]||[])].sort().map(i=>`<span class="rb">R${i}</span>`).join('')}</div><div class="tx">${m.text}</div></div></div>`).join('');
+  $$('.an').forEach(a=>a.onclick=e=>{if(e.target.closest('.tg'))return;focusTag(a.dataset.tag,{from:'list'})});
+  buildChecklist(p);
+  updateTour();tab('rev');$('#pages').scrollTop=0;$('#pages').onscroll=syncThumb;
+  // decrypt pages progressively
+  for(let i=0;i<p.pages.length;i++){const u=await pageURL(p,i);if(P!==p)return;const im=$(`#pg${i} img`);if(im)im.src=u;const tb=$$('.tb img')[i];if(tb)tb.src=u}
+}
+function buildChecklist(p){
+  const key='rb-chk-'+p.n;let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  const n=()=>Object.values(done).filter(Boolean).length;
+  const grpd='FCGR'.split('').map(k=>{const ms=p.marks.filter(m=>m.cat===k);if(!ms.length)return'';return `<div class="fmt" style="border-left-color:var(--${k})"><h3>${CAT[k]} <span class="mono" style="color:var(--mute);font-size:12px">${ms.length}</span></h3>${ms.map(m=>`<label class="chk"><input type="checkbox" data-k="${m.tag}" ${done[m.tag]?'checked':''}><span><button class="tg t${m.cat}" data-tag="${m.tag}">${m.tag}</button> ${m.text}</span></label>`).join('')}</div>`}).join('');
+  const comp=`<div class="fmt" style="border-left-color:var(--ink2)"><h3>Format &amp; blind-review summary</h3><p style="margin:0 0 8px">${p.format}</p>${p.compliance.map(r=>`<div class="chk" style="align-items:center"><span style="width:44%;flex:none;font-weight:500;color:var(--ink)">${r[0]}</span>${cell(r[1]).replace('cell ','cell in ')}</div>`).join('')}</div>`;
+  $('#t-chk').innerHTML=`<div class="fmt" style="border-left-color:var(--R)"><h3>Progress</h3><div class="tour" style="padding:4px 0;border:0"><div class="prog"><i id="cprog"></i></div><span class="mono" id="cnum"></span></div><small style="color:var(--mute)">Your ticks are saved only in this browser.</small></div>`+comp+grpd;
+  const upd=()=>{$('#chc').textContent=`${n()}/${p.marks.length}`;$('#cnum').textContent=`${n()}/${p.marks.length}`;$('#cprog').style.width=n()/p.marks.length*100+'%'};
+  $$('#t-chk input[data-k]').forEach(c=>c.onchange=()=>{done[c.dataset.k]=c.checked;ls.set(key,JSON.stringify(done));upd()});upd();
+}
+function grp(body){let h='',inL=false;body.forEach(([t,x])=>{if(t==='li'&&!inL){h+='<ol>';inL=true}if(t!=='li'&&inL){h+='</ol>';inL=false}h+=t==='li'?`<li>${x}</li>`:`<p>${x}</p>`});return h+(inL?'</ol>':'')}
+function tab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='t-'+t))}
+$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function applyFilter(){
+  $$('#pages .hl, #pages .mtag').forEach(h=>h.classList.toggle('hide',hidden.has(h.dataset.tag[0])));
+  $$('.an').forEach(a=>a.classList.toggle('hide',hidden.has(a.dataset.cat)||!matchQ(a)));
+}
+const matchQ=a=>{const q=$('#srch').value.trim().toLowerCase();return !q||a.textContent.toLowerCase().includes(q)};
+$('#srch').oninput=()=>{applyFilter();const q=$('#srch').value.trim();const vis=new Set($$('.an:not(.hide)').map(a=>a.dataset.tag));$$('#pages .hl').forEach(h=>h.classList.toggle('dim',!!q&&!vis.has(h.dataset.tag)))};
+function syncThumb(){const top=$('#pages').scrollTop+60;let k=0;$$('.pg').forEach((p,i)=>{if(p.offsetTop<=top)k=i});$$('.tb').forEach((t,i)=>t.classList.toggle('on',i===k))}
+function focusTag(tag,{from,anchor}={}){
+  const m=P.marks.find(x=>x.tag===tag);if(!m)return;
+  if(hidden.has(m.cat)){hidden.delete(m.cat);$(`#filters .chip[data-cat="${m.cat}"]`).classList.remove('off');applyFilter()}
+  cur=order.indexOf(tag);updateTour();
+  $$('.hl.act').forEach(h=>h.classList.remove('act'));
+  const els=$$(`#pages .hl[data-tag="${tag}"]`);els.forEach(h=>{void h.offsetWidth;h.classList.add('act')});
+  const first=els[0];
+  if(first&&from!=='pdf'){const box=$('#pages');const y=first.parentElement.offsetTop+first.offsetTop-box.clientHeight*.35;box.scrollTo({top:y,behavior:'smooth'})}
+  $$('.an.act').forEach(a=>a.classList.remove('act'));
+  const card=$(`.an[data-tag="${tag}"]`);
+  if(card){card.classList.add('act');if(from==='pdf'||from==='tour'){tab('ann');card.classList.remove('hide');card.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  setTimeout(()=>showPop(m,anchor||first),from==='pdf'?0:450);
+}
+function showPop(m,anchor){
+  if(!anchor)return;const pop=$('#pop');const cb=[...(citedBy[m.tag]||[])].sort();
+  pop.innerHTML=`<div class="h"><button class="tg t${m.cat}">${m.tag}</button><small>${CAT[m.cat]} · page ${m.page}</small><button class="x" aria-label="Close">×</button></div><div>${m.text}</div>
+  <div class="cb">${cb.length?`Discussed by reviewer${cb.length>1?'s':''}: `+cb.map(i=>`<button data-rv="${i}">R${i} · ${ROLE[i].split(' ')[0]}</button>`).join(''):'Listed in the annotated comments.'}</div>`;
+  const r=anchor.getBoundingClientRect();const w=Math.min(340,innerWidth-24);
+  let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+10;
+  pop.classList.add('on');const ph=pop.offsetHeight;if(y+ph>innerHeight-10)y=Math.max(70,r.top-ph-10);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+  pop.querySelector('.x').onclick=closePop;
+  pop.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{tab('rev');closePop();const art=$$('.rv')[b.dataset.rv-1];art.classList.remove('closed');const btn=art.querySelector(`.tg[data-tag="${m.tag}"]`);(btn||art).scrollIntoView({behavior:'smooth',block:'center'});if(btn)btn.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:600,iterations:2})});
+}
+function closePop(){$('#pop').classList.remove('on')}
+document.addEventListener('click',e=>{const t=e.target.closest('.tg[data-tag]');if(t&&P&&!t.closest('.pop')&&$('#v-paper').classList.contains('on')){e.preventDefault();focusTag(t.dataset.tag,{from:'review'});return}if(!e.target.closest('.pop,.hl,.mtag,.an'))closePop()});
+$('#pages').addEventListener('scroll',()=>{if($('#pop').classList.contains('on'))closePop()},{passive:true});
+function step(d){if(!P)return;cur=(cur+d+order.length)%order.length;focusTag(order[cur],{from:'tour'})}
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+function updateTour(){$('#tpos').textContent=cur<0?`0/${order.length}`:`${cur+1}/${order.length}`;$('#tprog').style.width=(cur<0?0:(cur+1)/order.length*100)+'%'}
+function setZoom(z){zoom=Math.min(2,Math.max(.6,z));$$('.pg').forEach(p=>{p.style.width=zoom*100+'%';p.style.maxWidth=Math.round(860*zoom)+'px'})}
+$('#zi').onclick=()=>setZoom(zoom+.2);$('#zo').onclick=()=>setZoom(zoom-.2);
+document.addEventListener('keydown',e=>{if(!P||!$('#v-paper').classList.contains('on')||e.target.matches('input'))return;if(e.key==='j'||e.key==='J')step(1);if(e.key==='k'||e.key==='K')step(-1);if(e.key==='Escape')closePop()});
+</script>
+</body>
+</html>
